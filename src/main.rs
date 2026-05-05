@@ -25,7 +25,7 @@ impl Default for MyTrainer{
 
 impl eframe::App for MyTrainer {
     fn ui(&mut self, ctx: &mut egui::Ui, _frame: &mut eframe::Frame){
-        egui::CentralPanel::default().show(ctx, |ui| {
+        egui::CentralPanel::default().show_inside(ctx, |ui| {
             ui.heading("hitman 3 rust trainer");
 
             if ui.checkbox(&mut self.inf_ammo, "infinite ammo").clicked() {
@@ -36,6 +36,7 @@ impl eframe::App for MyTrainer {
     }
 }
 
+#[allow(dead_code)]
 fn list_processes(){
     unsafe{
         let snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0).expect("failed to get snapshot");
@@ -95,6 +96,7 @@ fn open_process(pid: u32) -> HANDLE {
     }
 }
 
+
 fn read<T: Copy>(handle: HANDLE, address: usize) -> Option<T> {
     unsafe{
         let mut buffer: T = std::mem::zeroed();
@@ -112,6 +114,7 @@ fn read<T: Copy>(handle: HANDLE, address: usize) -> Option<T> {
     }
 }
 
+#[allow(dead_code)]
 fn write_i32(handle: HANDLE, address: usize, value: i32){
     let mut bytes_written: usize = 0;
     unsafe{
@@ -172,6 +175,7 @@ fn get_base_address(pid: u32) -> usize {
     0
 }
 
+#[allow(dead_code)]
 fn get_pointer_address(handle: HANDLE, base: usize, offsets: &[usize]) -> Option<usize> {
     let mut addr = base;
     for &offset in offsets {
@@ -197,7 +201,14 @@ fn toggle_infinite_ammo(handle: HANDLE, base: usize, enable: bool){
 
 fn main() -> eframe::Result<()> {
 //    let pid = std::process::id();
-    let pid = find_process_with_pid("hitman").expect("failed to get pid");
+    let pid = match find_process_with_pid("hitman") {
+        Some(pid) => pid,
+        None => {
+            println!("process not found");
+            return Ok(());
+        }
+    };
+
     let handle = open_process(pid);
     let base = get_base_address(pid);
 
